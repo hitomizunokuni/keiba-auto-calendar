@@ -1,13 +1,9 @@
 import os
 import json
-import ftplib
 import urllib.request
 from datetime import datetime, timedelta
 
 api_key = os.environ["GEMINI_API_KEY"]
-ftp_server = os.environ["FTP_SERVER"]
-ftp_user = os.environ["FTP_USER"]
-ftp_pass = os.environ["FTP_PASS"]
 
 now = datetime.now()
 next_m = now.replace(day=28) + timedelta(days=4)
@@ -32,8 +28,3 @@ with urllib.request.urlopen(req) as res:
 
 with open("schedule.json", "w", encoding="utf-8") as f:
     f.write(text)
-
-with ftplib.FTP(ftp_server) as ftp:
-    ftp.login(ftp_user, ftp_pass)
-    with open("schedule.json", "rb") as f:
-        ftp.storbinary("STOR schedule.json", f)
