@@ -17,8 +17,9 @@ prompt = f"""
 日本の競馬（JRA中央競馬および主要な地方重賞）の {ym_list} の開催日程と主な重賞レースを、以下のJSON形式のみで出力してください。マークダウン記号は不要です。
 例: {{"2027-01-05": "中山・京都 (中山金杯・京都金杯)"}}
 """
+host = "generativelanguage" + ".googleapis.com"
+url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
-url = f"https://googleapis.com{api_key}"
 data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
 req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
 
