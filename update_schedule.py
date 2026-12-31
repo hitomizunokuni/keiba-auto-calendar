@@ -2,14 +2,16 @@ import os
 import json
 import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 
 api_key = os.environ["GEMINI_API_KEY"]
 
 host = "generativelanguage" + ".googleapis.com"
 url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
-now = datetime.now()
+# 日本時間（JST = UTC+9）で現在の日付を取得する
+JST = timezone(timedelta(hours=9))
+now = datetime.now(JST)
 y, m = now.year, now.month
 
 # 既存のschedule.jsonがあれば読み込んでおく（通信エラーで既存データが消えるのを防ぐ）
