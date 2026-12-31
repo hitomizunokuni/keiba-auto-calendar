@@ -31,16 +31,25 @@ for i in range(12):
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
 
-    try:
-        with urllib.request.urlopen(req) as res:
-            result = json.loads(res.read().decode("utf-8"))
-            text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
-            parsed = json.loads(text)
-            if isinstance(parsed, dict):
-                all_schedule.update(parsed)
-            print(f"{target_ym} を取得しました（{len(parsed)}件）")
-    except Exception as e:
-        print(f"{target_ym} の取得でエラーが発生しました: {e}")
+    success = False
+    # 最大3回まで再試行（リトライ）
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req) as res:
+                result = json.loads(res.read().decode("utf-8"))
+                text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
+                parsed = json.loads(text)
+                if isinstance(parsed, dict):
+                    all_schedule.update(parsed)
+                print(f"{target_ym} を取得しました（{len(parsed)}件）")
+                success = True
+                break
+        except Exception as e:
+            print(f"{target_ym} 取得失敗 (試行 {attempt + 1}/3): {e}")
+            time.sleep(10)
+
+    if not success:
+        print(f"【警告】{target_ym} の取得に失敗しました")
 
     # 次の月へ進める（12月を超えたら自動で翌年の1月になる）
     m += 1
@@ -48,8 +57,8 @@ for i in range(12):
         m = 1
         y += 1
 
-    # APIの連続リクエスト制限を避けるため少し待機
-    time.sleep(2)
+    # APIの連続リクエスト制限を避けるため8秒待機
+    time.sleep(8)
 
 # 日付順にきれいに並べて保存
 sorted_schedule = dict(sorted(all_schedule.items()))
