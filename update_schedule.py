@@ -12,7 +12,14 @@ url = f"https://{host}/v1beta/models/gemini-2.5-flash:generateContent?key={api_k
 now = datetime.now()
 y, m = now.year, now.month
 
+# 既存のschedule.jsonがあれば読み込んでおく（通信エラーで既存データが消えるのを防ぐ）
 all_schedule = {}
+if os.path.exists("schedule.json"):
+    try:
+        with open("schedule.json", "r", encoding="utf-8") as f:
+            all_schedule = json.load(f)
+    except Exception:
+        all_schedule = {}
 
 # 今月から先12か月分（1年分）を1か月ずつ取得して合体する
 for i in range(12):
@@ -39,14 +46,14 @@ for i in range(12):
                 result = json.loads(res.read().decode("utf-8"))
                 text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
                 parsed = json.loads(text)
-                if isinstance(parsed, dict):
+                if isinstance(parsed, dict) and len(parsed) > 0:
                     all_schedule.update(parsed)
-                print(f"{target_ym} を取得しました（{len(parsed)}件）")
-                success = True
-                break
+                    print(f"{target_ym} を取得しました（{len(parsed)}件）")
+                    success = True
+                    break
         except Exception as e:
             print(f"{target_ym} 取得失敗 (試行 {attempt + 1}/3): {e}")
-            time.sleep(10)
+            time.sleep(20)
 
     if not success:
         print(f"【警告】{target_ym} の取得に失敗しました")
@@ -57,8 +64,8 @@ for i in range(12):
         m = 1
         y += 1
 
-    # APIの連続リクエスト制限を避けるため8秒待機
-    time.sleep(8)
+    # APIの連続リクエスト制限を避けるため10秒待機
+    time.sleep(10)
 
 # 日付順にきれいに並べて保存
 sorted_schedule = dict(sorted(all_schedule.items()))
